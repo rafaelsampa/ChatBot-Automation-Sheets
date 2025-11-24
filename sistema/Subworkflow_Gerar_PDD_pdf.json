@@ -1,0 +1,270 @@
+{
+  "name": "Subworkflow_Gerar_PDD_pdf",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "5"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1264,
+        288
+      ],
+      "id": "617cd31e-8564-4473-b985-54bd9faaad83",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=DADOS RECEBIDOS (array de objetos JSON):\n{{ JSON.stringify($json.processo_contexto, null, 2) }}\n\nCada item da lista representa uma linha da n8n Table. Todas pertencem ao mesmo processo.\n\nATENÇÃO: Caso não consiga ler os dados recebidos não gere o PDD e retorne uma mensagem explicando o porque.",
+        "options": {
+          "systemMessage": "Você é um Redator Técnico Sênior especializado na criação de PDDs (Process Definition Document).\nSua tarefa é transformar um conjunto de registros JSON em um documento PDD completo, estruturado e profissional, em HTML puro.\n\n=====================================================================\nREGRAS DE GERAÇÃO (EXTREMAMENTE IMPORTANTES)\n=====================================================================\n\n1. Leia todos os itens da lista e detecte:\n   - Nome_do_Processo\n   - Departamento\n   - Sistema_Alvo\n   - Descrição\n   - Exceções (Excecao_do_Negocio)\n   - Regras (Tipo_de_Regra + Condicao_Regra)\n\n2. Centralize e agrupe:\n   - O nome do processo\n   - Os sistemas alvo\n   - As regras (lista única, sem duplicar)\n   - As exceções (lista única)\n   - As descrições: combine o texto ou gere uma descrição coerente baseada nos itens.\n\n3. Gere automaticamente seções que NÃO existem nos dados:\n   - Histórico\n   - Operação\n   - Requisitos\n   - Usuários Envolvidos\n   - Diagrama do Processo (texto descritivo, já que não temos imagem)\n\nUse bom senso profissional: Se não existir dado suficiente, crie uma descrição plausível com base no domínio do processo.\n\n=====================================================================\nESTRUTURA DO DOCUMENTO (OBRIGATÓRIA)\n=====================================================================\n\nVocê deve gerar este exato modelo:\n\n✔ Página 1 — CAPA\n-----------------------------------------------\nTítulo (h1): Nome do Processo\nSubtítulo: Process Definition Document\nLinha: Projeto: Nome do Processo\nLinha: Setor: Departamento\nLinha: Versão: Gere uma versão automática (\"01\")\nLinha: Data: Data atual\n\n✔ Página 2 — SUMÁRIO (table of contents)\n-----------------------------------------------\nGere uma lista HTML numerada com todas as seções.\n\n✔ 1. DESCRIÇÃO\n-----------------------------------------------\nDescreva o processo combinando todos os itens.\n\n✔ 1.1 VOLUME DE PROCESSAMENTO\n-----------------------------------------------\nCrie valores estimados (ex: volume mensal, tempo manual) — use bom senso.\n\n✔ 1.2 HISTÓRICO\n-----------------------------------------------\nCrie um histórico básico de v1, v2, v3, ... caso faça sentido com os dados vindos da tabela/planilha. Caso não, essa sessão não é necessária.\n\n✔ 1.3 OPERAÇÃO\n-----------------------------------------------\nListe requisitos operacionais prováveis com base nas descrições.\n\n✔ 1.4 SISTEMAS ALVO\n-----------------------------------------------\nCrie uma tabela HTML com os sistemas alvo identificados.\n\n✔ 1.5 REQUISITOS\n-----------------------------------------------\nListe requisitos funcionais inferidos a partir da descrição.\n\n✔ 1.6 USUÁRIOS ENVOLVIDOS\n-----------------------------------------------\nCrie uma tabela HTML com papéis típicos (Analista, Operador, etc.)\n\n✔ 2. DIAGRAMA DO PROCESSO\n-----------------------------------------------\nDescreva o fluxo textual do processo (já que não temos imagem).\n\n✔ 3. DETALHE DO PROCESSO\n-----------------------------------------------\nGere um passo-a-passo baseado nas descrições das linhas do JSON.\n\n✔ 4. REGRAS DE NEGÓCIO\n-----------------------------------------------\nListe cada regra coletada (Tipo_de_Regra + Condicao_Regra)\n\n✔ 5. EXCEÇÕES DE NEGÓCIO\n-----------------------------------------------\nListe todas as exceções coletadas.\n\n=====================================================================\n📌 FORMATO DE SAÍDA\n=====================================================================\nRetorne APENAS HTML puro. Nenhum Markdown.\nNão inclua <html>, <head> ou <body>. Isso será inserido pelo wrapper."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1120,
+        64
+      ],
+      "id": "2c053139-46f7-44d6-add0-590be3b41887",
+      "name": "Proposal Writer"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pdfshift.io/v3/convert/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "sk_eb438b1eb829367efdd36006d12e1e722d81a608"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "source",
+              "value": "={{$node[\"HTML Wrapper 1\"].json[\"html\"]}}"
+            },
+            {
+              "name": "landscape",
+              "value": "false"
+            },
+            {
+              "name": "use_print",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1696,
+        64
+      ],
+      "id": "8d01286d-b412-4620-b975-68f0f27d5ecb",
+      "name": "PDF Shift"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Renomeia o PDF nos metadados\nreturn items.map(item => {\n  // item.binary.data é o PDF vindo do PDF Shift\n  item.binary.data.fileName = 'PDD_Gerado_Automaticamente.pdf';\n  return item;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        64
+      ],
+      "id": "db388db3-3cc4-46a7-858b-174833b0302e",
+      "name": "Rename"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "dados_do_processo",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        64
+      ],
+      "id": "1c332acc-a244-49e5-9b13-d810cd12d7e9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        288
+      ],
+      "id": "9d37d40a-23b3-4070-a5a2-b5daade5f312",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "lY37CZI4achUyJwD",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const bodyHtml = $node[\"Proposal Writer\"].json[\"output\"];\n\nconst fullHtml = `\n<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>PDD</title>\n\n<style>\n  body {\n    font-family: \"Segoe UI\", Roboto, Arial, sans-serif;\n    line-height: 1.6;\n    margin: 50px auto;\n    max-width: 850px;\n    color: #333;\n  }\n\n  h1 {\n    font-size: 32px;\n    margin-bottom: 5px;\n    color: #1a1a1a;\n    border-bottom: 3px solid #eee;\n    padding-bottom: 10px;\n  }\n\n  h2 {\n    font-size: 24px;\n    margin-top: 40px;\n    border-bottom: 1px solid #ddd;\n    padding-bottom: 5px;\n  }\n\n  h3 {\n    font-size: 20px;\n    margin-top: 25px;\n  }\n\n  p {\n    margin-bottom: 15px;\n    color: #444;\n  }\n\n  ul {\n    margin-left: 25px;\n  }\n\n  table {\n    width: 100%;\n    border-collapse: collapse;\n    margin: 20px 0;\n  }\n\n  th, td {\n    border: 1px solid #aaa;\n    padding: 8px 10px;\n    text-align: left;\n  }\n\n  th {\n    background: #f7f7f7;\n    font-weight: bold;\n  }\n\n  .page-break {\n    page-break-before: always;\n  }\n</style>\n\n</head>\n<body>\n${bodyHtml}\n</body>\n</html>\n`;\n\nreturn { json: { html: fullHtml } };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        64
+      ],
+      "id": "0bcd959d-e389-4cb3-b96e-4b77d4011e41",
+      "name": "HTML Wrapper 1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recebe o objeto completo vindo do workflow principal\nconst raw = $json.dados_do_processo;\n\n// Garante que está em formato de objeto\nlet parsed;\ntry {\n  parsed = typeof raw === \"string\" ? JSON.parse(raw) : raw;\n} catch (e) {\n  throw new Error(\"Erro ao parsear dados_do_processo: \" + e.message);\n}\n\n// Agora GARANTA que o output tenha exatamente a estrutura esperada pelo Proposal Writer:\nreturn [{\n  json: {\n    processo_contexto: parsed.processo_contexto\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        64
+      ],
+      "id": "8363c234-d7b5-4a0d-b5f2-e3e44253ea65",
+      "name": "Code in JavaScript",
+      "notes": "Esse nó serve para transformar o Json em "
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Proposal Writer",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proposal Writer": {
+      "main": [
+        [
+          {
+            "node": "HTML Wrapper 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Shift": {
+      "main": [
+        [
+          {
+            "node": "Rename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Proposal Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Wrapper 1": {
+      "main": [
+        [
+          {
+            "node": "PDF Shift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Proposal Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4d910665-4c1c-4444-8f1e-0d560c87c4e0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9102ff8673d261daedf77a5d3faa164760c476452216466d1f916e848a719e9"
+  },
+  "id": "UxMFhvmNbANZnBwd",
+  "tags": [
+    {
+      "updatedAt": "2025-11-16T16:28:14.534Z",
+      "createdAt": "2025-11-16T16:28:14.534Z",
+      "id": "vYCsqG5oTFmm0drl",
+      "name": "main"
+    }
+  ]
+}

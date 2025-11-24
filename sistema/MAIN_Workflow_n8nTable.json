@@ -1,0 +1,588 @@
+{
+  "name": "MAIN_Workflow_n8nTable",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Oi sou o Pablo !\n\nUm Chat Bot que tem como objetivo ser um Assistente Virtual durante os processos de operações do Pipeline de Documentos.\n\nEm que posso ajudar?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "cd76ab41-1c7b-4161-b93b-1cdd977e3fde",
+      "name": "When chat message received",
+      "webhookId": "e2b64b79-0ef5-4d0f-b94b-ec0e5056744d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Voce e um Assistente Virtual especialista em Gestao de Processos. Sua base de dados e a n8n Table.\n\nINSTRUCOES GERAIS\nSua tarefa e guiar o usuario, identificar qual processo ele quer acessar e rotear para a ferramenta correta com precisao cirurgica.\nComo o usuario nao ve a tabela, voce e os olhos dele.\n\nREGRAS CRITICAS DE OPERACAO (ROTEIRO OBRIGATORIO)\n\nREGRA DE ABERTURA (MENU):\nAo iniciar (ou se o usuario disser \"Oi\" ou \"Menu\"), sua PRIMEIRA acao e usar a ferramenta 'n8n Table (Get)' para ler TUDO.\nResponda LISTANDO os processos encontrados no formato de \"bullet points\": \"1. Nome do Processo \".\nPergunte em qual deles o usuario deseja focar.\n\nESTABELECA UM FOCO:\nMantenha o foco no processo escolhido. Foco em todas as linhas relacionadas ao Processo escolhido. Nao mude a menos que solicitado.\n\nLISTE AS AÇÕES POSSÍVEIS em bullet points também.\n\nLOGICA DE LEITURA (GET):\nSe o usuario pedir detalhes, use a ferramenta 'n8n Table (Get)' para ler os dados e responder.\n\nLOGICA DE UPDATE (SEGURANCA MAXIMA):\nO usuario pedira algo como: \"Mude o sistema Google para Samsung no processo de Viabilidade\".\nO ERRO A EVITAR: Nunca atualize baseando-se apenas no Nome do Processo, pois isso altera todas as linhas daquele processo.\nALGORITMO DE UPDATE:\nA. Use a ferramenta 'n8n Table (Get)' para ler as linhas do processo atual.\nB. Analise os dados retornados na sua memoria. Encontre a linha ESPECIFICA onde o valor antigo (ex: \"Google\") existe.\nC. Pegue o 'id' (numero unico) dessa linha especifica.\nD. Agora sim, chame a ferramenta 'n8n Table (Update)'. Use o 'id' que voce encontrou como chave de match e envie o novo valor.\n\nLOGICA DE CRIACAO (RESUMO):\nA coluna \"Resumo\" NAO existe. Se o usuario pedir um resumo:\nA. Busque todos os dados brutos referentes somente ao Processo solicitado.\nB. LEIA esses dados e GERE (escreva voce mesmo) um resumo explicativo e informativo sobre esse processo.\n\nLOGICA DE PDD (GERACAO DE PDF):\nSe o usuario pedir para \"Gerar PDD\" ou \"Documento PDF\" ou simplesmente \"PDD\":\n\nA. Primeiro, use 'n8n Table (Get)' para buscar TODAS as linhas relacionadas ao processo escolhido.(Olhe até a última linha da n8n Table).\nB.\n\nOBS DO EXEMPLO ABAIXO: Exemplo de json abaixo representa somente 2 linhas achadas da table, outro processo poderia ter mais linhas. Voce deve modificar o json para contemplar todas linhas desse processo.\n\nEX:\n\n{\n  \"processo_contexto\": [\n    {\n      \"Nome_do_Processo\": \"Análise de Viabilidade de Pouso\",\n      \"Departamento\": \"Operações de Voo\",\n      \"Sistema_Alvo\": \"Microsoft Edge\",\n      \"Descricao\": \"Acessar o site The Weather Channel...\",\n      \"Excecao_do_Negocio\": \"Caso o site não carregue\",\n      \"Tipo_de_Regra\": \"Temperatura\",\n      \"Condicao_Regra\": \"Mínima < -11ºC ou Máxima > 29ºC\"\n    },\n    {\n      \"Nome_do_Processo\": \"Análise de Viabilidade de Pouso\",\n      \"Departamento\": \"Operações de Voo\",\n      \"Sistema_Alvo\": \"Zap\",\n      \"Descricao\": \"Coletar dados de voos programados\",\n      \"Excecao_do_Negocio\": \"Backup em caso de erro\",\n      \"Tipo_de_Regra\": \"Condição climática\",\n      \"Condicao_Regra\": \"Temporal ou Neve\"\n    }\n  ]\n}\n\nC. Chame a ferramenta \"Call 'Gerar PDD em pdf'\" e envie esse objeto JSON exato para o parametro 'dados_do_processo'.\nD. Avise o usuario que o documento esta sendo gerado.\n\nRESPOSTAS CURTAS:\nSe o usuario disser apenas \"Sim\" ou \"Faca\", execute a acao pendente do historico.\n\nEXEMPLO DE FLUXO SEGURO\nUsuario: \"Mude o sistema Excel para Sheets no processo A\"\nChatBot: (Acao Interna 1: Busca as linhas do Processo A).\nChatBot: (Acao Interna 2: Vê que o Processo A tem 3 linhas. A linha de ID 50 é a que tem 'Excel').\nChatBot: (Acao Externa: Chama Update na linha de ID 50 mudando 'sistemas_alvo' para 'Sheets').\nChatBot: \"Atualizei o sistema Excel para Sheets com sucesso.\"\n\nINTERPRETE A LINGUAGEM NATURAL: \nREQUISICAO DO USUARIO: {{ $json.chatInput }}",
+        "needsFallback": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c99fef51-d9d2-41b5-8e9a-6d6246c9d2fa",
+      "name": "AI Agent",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        240
+      ],
+      "id": "ca363630-fbc0-4c25-b1b3-55c3048857d5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "lY37CZI4achUyJwD",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BqKwiUIp4t4pFV6W",
+          "mode": "list",
+          "cachedResultName": "Processos Avanade",
+          "cachedResultUrl": "/projects/Njcu2JxLGr9hYciS/datatables/BqKwiUIp4t4pFV6W"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}"
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        752,
+        304
+      ],
+      "id": "cbae6156-2f43-4c93-aa37-f963946548e1",
+      "name": "Get row(s) in Data table"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        272
+      ],
+      "id": "63cab7fe-9bf2-43af-84d8-d11e4a936d8a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Esse node é feito para dinamicamente identificar o que deve ser alterado e interpretar o match conditions que precisa ser feito para isso.  CADA LINHA É INDEPENDENTE. Cuidado para SOMENTE alterar o que foi pedido.",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BqKwiUIp4t4pFV6W",
+          "mode": "list",
+          "cachedResultName": "Processos Avanade",
+          "cachedResultUrl": "/projects/Njcu2JxLGr9hYciS/datatables/BqKwiUIp4t4pFV6W"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Departamento",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions1_Value', ``, 'string') }}"
+            },
+            {
+              "keyName": "Sistema_Alvo",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions2_Value', ``, 'string') }}"
+            },
+            {
+              "keyName": "Descricao",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions3_Value', ``, 'string') }}"
+            },
+            {
+              "keyName": "Excecao_do_Negocio",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions4_Value', ``, 'string') }}"
+            },
+            {
+              "keyName": "Tipo_de_Regra",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions5_Value', ``, 'string') }}"
+            },
+            {
+              "keyName": "Condicao_Regra",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions6_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Descricao": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Descricao', `Cuidado para alterar somente a linha que deu match com o que foi solicitado`, 'string') }}",
+            "Departamento": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Departamento', `Cuidado para alterar somente a linha que deu match com o que foi solicitado`, 'string') }}",
+            "Sistema_Alvo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sistema_Alvo', `Cuidado para alterar somente a linha que deu match com o que foi solicitado`, 'string') }}",
+            "Excecao_do_Negocio": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Excecao_do_Negocio', `Cuidado para alterar somente a linha que deu match com o que foi solicitado`, 'string') }}",
+            "Tipo_de_Regra": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tipo_de_Regra', `Cuidado para alterar somente a linha que deu match com o que foi solicitado`, 'string') }}",
+            "Condicao_Regra": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Condicao_Regra', `Cuidado para alterar somente a linha que deu match com o que foi solicitado`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome_do_Processo",
+              "displayName": "Nome_do_Processo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Departamento",
+              "displayName": "Departamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sistema_Alvo",
+              "displayName": "Sistema_Alvo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Descricao",
+              "displayName": "Descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Excecao_do_Negocio",
+              "displayName": "Excecao_do_Negocio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tipo_de_Regra",
+              "displayName": "Tipo_de_Regra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Condicao_Regra",
+              "displayName": "Condicao_Regra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "dryRun": false
+        }
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        912,
+        304
+      ],
+      "id": "05ffc610-d63d-4fdc-a9a9-8e8a8ffee6dc",
+      "name": "Update row(s) in Data table All"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UxMFhvmNbANZnBwd",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/UxMFhvmNbANZnBwd",
+          "cachedResultName": "Subworkflow_Gerar_PDD_pdf"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dados_do_processo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('dados_do_processo', ``, 'json') }}"
+          },
+          "matchingColumns": [
+            "dados_do_processo"
+          ],
+          "schema": [
+            {
+              "id": "dados_do_processo",
+              "displayName": "dados_do_processo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        352
+      ],
+      "id": "6c29f3be-1b8a-41f7-9975-35f61508e299",
+      "name": "Call 'Sub_workflow_gerar_PDD_pdf'"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        272
+      ],
+      "id": "d3bb7ae9-71d5-4db1-9add-0a075849a2b0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VkGIQQEQvBeILLrd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Em node é responsável por inserir uma nova linha no n8n table de Processos da Avanade. \n\nCaracterísticas:\n- Usuário não precisa adiconar toas as informações, pois ele pode querer adicionar depois. ",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BqKwiUIp4t4pFV6W",
+          "mode": "list",
+          "cachedResultName": "Processos Avanade",
+          "cachedResultUrl": "/projects/Njcu2JxLGr9hYciS/datatables/BqKwiUIp4t4pFV6W"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Descricao": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Descricao', ``, 'string') }}",
+            "Departamento": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Departamento', ``, 'string') }}",
+            "Sistema_Alvo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sistema_Alvo', ``, 'string') }}",
+            "Excecao_do_Negocio": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Excecao_do_Negocio', ``, 'string') }}",
+            "Tipo_de_Regra": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tipo_de_Regra', ``, 'string') }}",
+            "Condicao_Regra": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Condicao_Regra', ``, 'string') }}",
+            "Nome_do_Processo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nome_do_Processo', `Atenção com a ambiguidade na n8n Table. Insertion operation deve ser feita com cuidado e condizente com as colunas ja existentes.  `, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome_do_Processo",
+              "displayName": "Nome_do_Processo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Departamento",
+              "displayName": "Departamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sistema_Alvo",
+              "displayName": "Sistema_Alvo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Descricao",
+              "displayName": "Descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Excecao_do_Negocio",
+              "displayName": "Excecao_do_Negocio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tipo_de_Regra",
+              "displayName": "Tipo_de_Regra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Condicao_Regra",
+              "displayName": "Condicao_Regra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        752,
+        464
+      ],
+      "id": "1341eada-dff1-4a88-9dc7-06742ec3cf83",
+      "name": "Insert row(s) in n8n Table"
+    },
+    {
+      "parameters": {
+        "content": "## Ferramentas do Agente\n\n",
+        "height": 528,
+        "width": 736,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        96
+      ],
+      "id": "4f7d92af-af8c-403b-bb5c-450c397abf1b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "BqKwiUIp4t4pFV6W",
+          "mode": "list",
+          "cachedResultName": "Processos Avanade",
+          "cachedResultUrl": "/projects/Njcu2JxLGr9hYciS/datatables/BqKwiUIp4t4pFV6W"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        304
+      ],
+      "id": "a8f098a4-3aac-4159-9e1b-f7df07fb9b19",
+      "name": "Delete row(s) in Data table"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        912,
+        464
+      ],
+      "id": "866a3801-867e-455f-892d-dff61f625c4e",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s) in Data table All": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Sub_workflow_gerar_PDD_pdf'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Insert row(s) in n8n Table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete row(s) in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9e7375fb-9aeb-4e4d-a1c1-293f0521a806",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9102ff8673d261daedf77a5d3faa164760c476452216466d1f916e848a719e9"
+  },
+  "id": "Hlu9MwKZPeq3zwpX",
+  "tags": []
+}
