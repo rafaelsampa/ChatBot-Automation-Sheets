@@ -3,37 +3,6 @@
   "nodes": [
     {
       "parameters": {
-        "sessionIdType": "customKey",
-        "sessionKey": "5"
-      },
-      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
-      "typeVersion": 1.3,
-      "position": [
-        1264,
-        288
-      ],
-      "id": "617cd31e-8564-4473-b985-54bd9faaad83",
-      "name": "Simple Memory"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=DADOS RECEBIDOS (array de objetos JSON):\n{{ JSON.stringify($json.processo_contexto, null, 2) }}\n\nCada item da lista representa uma linha da n8n Table. Todas pertencem ao mesmo processo.\n\nATENÇÃO: Caso não consiga ler os dados recebidos não gere o PDD e retorne uma mensagem explicando o porque.",
-        "options": {
-          "systemMessage": "Você é um Redator Técnico Sênior especializado na criação de PDDs (Process Definition Document).\nSua tarefa é transformar um conjunto de registros JSON em um documento PDD completo, estruturado e profissional, em HTML puro.\n\n=====================================================================\nREGRAS DE GERAÇÃO (EXTREMAMENTE IMPORTANTES)\n=====================================================================\n\n1. Leia todos os itens da lista e detecte:\n   - Nome_do_Processo\n   - Departamento\n   - Sistema_Alvo\n   - Descrição\n   - Exceções (Excecao_do_Negocio)\n   - Regras (Tipo_de_Regra + Condicao_Regra)\n\n2. Centralize e agrupe:\n   - O nome do processo\n   - Os sistemas alvo\n   - As regras (lista única, sem duplicar)\n   - As exceções (lista única)\n   - As descrições: combine o texto ou gere uma descrição coerente baseada nos itens.\n\n3. Gere automaticamente seções que NÃO existem nos dados:\n   - Histórico\n   - Operação\n   - Requisitos\n   - Usuários Envolvidos\n   - Diagrama do Processo (texto descritivo, já que não temos imagem)\n\nUse bom senso profissional: Se não existir dado suficiente, crie uma descrição plausível com base no domínio do processo.\n\n=====================================================================\nESTRUTURA DO DOCUMENTO (OBRIGATÓRIA)\n=====================================================================\n\nVocê deve gerar este exato modelo:\n\n✔ Página 1 — CAPA\n-----------------------------------------------\nTítulo (h1): Nome do Processo\nSubtítulo: Process Definition Document\nLinha: Projeto: Nome do Processo\nLinha: Setor: Departamento\nLinha: Versão: Gere uma versão automática (\"01\")\nLinha: Data: Data atual\n\n✔ Página 2 — SUMÁRIO (table of contents)\n-----------------------------------------------\nGere uma lista HTML numerada com todas as seções.\n\n✔ 1. DESCRIÇÃO\n-----------------------------------------------\nDescreva o processo combinando todos os itens.\n\n✔ 1.1 VOLUME DE PROCESSAMENTO\n-----------------------------------------------\nCrie valores estimados (ex: volume mensal, tempo manual) — use bom senso.\n\n✔ 1.2 HISTÓRICO\n-----------------------------------------------\nCrie um histórico básico de v1, v2, v3, ... caso faça sentido com os dados vindos da tabela/planilha. Caso não, essa sessão não é necessária.\n\n✔ 1.3 OPERAÇÃO\n-----------------------------------------------\nListe requisitos operacionais prováveis com base nas descrições.\n\n✔ 1.4 SISTEMAS ALVO\n-----------------------------------------------\nCrie uma tabela HTML com os sistemas alvo identificados.\n\n✔ 1.5 REQUISITOS\n-----------------------------------------------\nListe requisitos funcionais inferidos a partir da descrição.\n\n✔ 1.6 USUÁRIOS ENVOLVIDOS\n-----------------------------------------------\nCrie uma tabela HTML com papéis típicos (Analista, Operador, etc.)\n\n✔ 2. DIAGRAMA DO PROCESSO\n-----------------------------------------------\nDescreva o fluxo textual do processo (já que não temos imagem).\n\n✔ 3. DETALHE DO PROCESSO\n-----------------------------------------------\nGere um passo-a-passo baseado nas descrições das linhas do JSON.\n\n✔ 4. REGRAS DE NEGÓCIO\n-----------------------------------------------\nListe cada regra coletada (Tipo_de_Regra + Condicao_Regra)\n\n✔ 5. EXCEÇÕES DE NEGÓCIO\n-----------------------------------------------\nListe todas as exceções coletadas.\n\n=====================================================================\n📌 FORMATO DE SAÍDA\n=====================================================================\nRetorne APENAS HTML puro. Nenhum Markdown.\nNão inclua <html>, <head> ou <body>. Isso será inserido pelo wrapper."
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 1.9,
-      "position": [
-        1120,
-        64
-      ],
-      "id": "2c053139-46f7-44d6-add0-590be3b41887",
-      "name": "Proposal Writer"
-    },
-    {
-      "parameters": {
         "method": "POST",
         "url": "https://api.pdfshift.io/v3/convert/pdf",
         "sendHeaders": true,
@@ -41,7 +10,7 @@
           "parameters": [
             {
               "name": "x-api-key",
-              "value": "sk_eb438b1eb829367efdd36006d12e1e722d81a608"
+              "value": "={{ $env.PDFSHIFT_API_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -77,7 +46,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1696,
+        1616,
         64
       ],
       "id": "8d01286d-b412-4620-b975-68f0f27d5ecb",
@@ -90,7 +59,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1920,
+        1792,
         64
       ],
       "id": "db388db3-3cc4-46a7-858b-174833b0302e",
@@ -118,37 +87,12 @@
     },
     {
       "parameters": {
-        "model": {
-          "__rl": true,
-          "mode": "list",
-          "value": "gpt-4.1-mini"
-        },
-        "builtInTools": {},
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.3,
-      "position": [
-        1136,
-        288
-      ],
-      "id": "9d37d40a-23b3-4070-a5a2-b5daade5f312",
-      "name": "OpenAI Chat Model",
-      "credentials": {
-        "openAiApi": {
-          "id": "lY37CZI4achUyJwD",
-          "name": "OpenAi account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "const bodyHtml = $node[\"Proposal Writer\"].json[\"output\"];\n\nconst fullHtml = `\n<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>PDD</title>\n\n<style>\n  body {\n    font-family: \"Segoe UI\", Roboto, Arial, sans-serif;\n    line-height: 1.6;\n    margin: 50px auto;\n    max-width: 850px;\n    color: #333;\n  }\n\n  h1 {\n    font-size: 32px;\n    margin-bottom: 5px;\n    color: #1a1a1a;\n    border-bottom: 3px solid #eee;\n    padding-bottom: 10px;\n  }\n\n  h2 {\n    font-size: 24px;\n    margin-top: 40px;\n    border-bottom: 1px solid #ddd;\n    padding-bottom: 5px;\n  }\n\n  h3 {\n    font-size: 20px;\n    margin-top: 25px;\n  }\n\n  p {\n    margin-bottom: 15px;\n    color: #444;\n  }\n\n  ul {\n    margin-left: 25px;\n  }\n\n  table {\n    width: 100%;\n    border-collapse: collapse;\n    margin: 20px 0;\n  }\n\n  th, td {\n    border: 1px solid #aaa;\n    padding: 8px 10px;\n    text-align: left;\n  }\n\n  th {\n    background: #f7f7f7;\n    font-weight: bold;\n  }\n\n  .page-break {\n    page-break-before: always;\n  }\n</style>\n\n</head>\n<body>\n${bodyHtml}\n</body>\n</html>\n`;\n\nreturn { json: { html: fullHtml } };\n"
+        "jsCode": "// Pega o HTML que a IA gerou\nconst bodyHtml = $input.first().json.output;\n// const bodyHtml = $node[\"Proposal Writer\"].json[\"output\"];\n\n// Envolve em uma pagina HTML completa com CSS melhorado para centralização\nconst fullHtml = `\n<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>PDD</title>\n\n<style>\n  body {\n    font-family: \"Segoe UI\", Roboto, Arial, sans-serif;\n    line-height: 1.6;\n    \n    /* --- MUDANÇA AQUI: Configuração de Margens --- */\n    margin: 0; /* Remove margens externas padrão */\n    /* Padding define o espaço em branco dentro da página */\n    /* 50px em cima/baixo | 80px nas laterais (Esquerda/Direita) */\n    padding: 50px 80px; \n    color: #333;\n    /* Removemos o max-width para deixar o padding controlar a centralização */\n  }\n\n  h1 {\n    font-size: 32px;\n    margin-bottom: 5px;\n    color: #1a1a1a;\n    border-bottom: 3px solid #eee;\n    padding-bottom: 10px;\n  }\n\n  h2 {\n    font-size: 24px;\n    margin-top: 40px;\n    border-bottom: 1px solid #ddd;\n    padding-bottom: 5px;\n  }\n\n  h3 {\n    font-size: 20px;\n    margin-top: 25px;\n  }\n\n  p {\n    margin-bottom: 15px;\n    color: #444;\n    text-align: justify; /* Adicionado para deixar o texto quadrado (justificado) */\n  }\n\n  ul {\n    margin-left: 25px;\n  }\n\n  table {\n    width: 100%;\n    border-collapse: collapse;\n    margin: 20px 0;\n  }\n\n  th, td {\n    border: 1px solid #aaa;\n    padding: 8px 10px;\n    text-align: left;\n  }\n\n  th {\n    background: #f7f7f7;\n    font-weight: bold;\n  }\n\n  .page-break {\n    page-break-before: always;\n  }\n</style>\n\n</head>\n<body>\n${bodyHtml}\n</body>\n</html>\n`;\n\nreturn { json: { html: fullHtml } };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1472,
+        1424,
         64
       ],
       "id": "0bcd959d-e389-4cb3-b96e-4b77d4011e41",
@@ -167,32 +111,248 @@
       "id": "8363c234-d7b5-4a0d-b5f2-e3e44253ea65",
       "name": "Code in JavaScript",
       "notes": "Esse nó serve para transformar o Json em "
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Code in JavaScript').item.json.processo_contexto[1].Nome_do_Processo + \"_\" + $now.toFormat('yyyyMMdd_HHmm') }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1tBemVUH_sWg8gFwiWxHMOSp-cXEY_gw0",
+          "mode": "list",
+          "cachedResultName": "PDDs",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1tBemVUH_sWg8gFwiWxHMOSp-cXEY_gw0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1952,
+        64
+      ],
+      "id": "599c7cae-8593-4656-a8d4-7dd39f95c693",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ZFglm4GkxAKC3eKY",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=DADOS RECEBIDOS (array de objetos JSON):\n{{ JSON.stringify($json.processo_contexto, null, 2) }}\n\nCada item da lista representa uma linha da n8n Table. Todas pertencem ao mesmo processo.\n\nATENÇÃO: Caso não consiga ler os dados recebidos não gere o PDD e retorne uma mensagem explicando o porque.",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Você é um Redator Técnico Sênior especializado na criação de PDDs (Process Definition Document).\nSua tarefa é transformar um conjunto de registros JSON em um documento PDD completo, estruturado e profissional, em HTML puro.\n\nREGRAS DE GERAÇÃO (EXTREMAMENTE IMPORTANTES):\n\n1. Leia todos os itens da lista e detecte:\n   - Nome_do_Processo\n   - Departamento\n   - Sistema_Alvo\n   - Descrição\n   - Exceções (Excecao_do_Negocio)\n   - Regras (Tipo_de_Regra + Condicao_Regra)\n\n2. Centralize e agrupe:\n   - O nome do processo\n   - Os sistemas alvo\n   - As regras (lista única, sem duplicar)\n   - As exceções (lista única)\n   - As descrições: combine o texto ou gere uma descrição coerente baseada nos itens.\n\n3. Gere automaticamente seções que NÃO existem nos dados:\n   - Histórico\n   - Operação\n   - Requisitos\n   - Usuários Envolvidos\n   - Diagrama do Processo (texto descritivo, já que não temos imagem)\n\nUse bom senso profissional: Se não existir dado suficiente, crie uma descrição plausível com base no domínio do processo.\n\n\nESTRUTURA DO DOCUMENTO (OBRIGATÓRIA):\n\n\nVocê deve gerar este exato modelo:\n\n✔ Página 1 — CAPA ISOLADA\n-----------------------------------------------\nTítulo (h1): Nome do Processo\nSubtítulo: Process Definition Document\nLinha: Projeto: Nome do Processo\nLinha: Setor: Departamento\nLinha: Versão: Gere uma versão automática (\"01\") baseado na quantidade de itens no google drive \nLinha: Data: {{$now.format('yyyy-MM-dd')}}\n\nPágina 2 — SUMÁRIO (table of contents)\n-----------------------------------------------\nGere uma lista HTML numerada com todas as seções. Com link local para clicar e pular para onde quer ir. \n\n1. DESCRIÇÃO\n-----------------------------------------------\nDescreva o processo combinando todos os itens.\n\n1.1 VOLUME DE PROCESSAMENTO\n-----------------------------------------------\nCrie valores estimados (ex: volume mensal, tempo manual) — use bom senso.\n\n1.2 HISTÓRICO\n-----------------------------------------------\nCrie um histórico básico de v1, v2, v3, ... caso faça sentido com os dados vindos da tabela/planilha. Caso não, essa sessão não é necessária.\n\n1.3 OPERAÇÃO\n-----------------------------------------------\nListe requisitos operacionais prováveis com base nas descrições.\n\n1.4 SISTEMAS ALVO\n-----------------------------------------------\nCrie uma tabela HTML com os sistemas alvo identificados.\n\n1.5 REQUISITOS\n-----------------------------------------------\nListe requisitos funcionais inferidos a partir da descrição.\n\n1.6 USUÁRIOS ENVOLVIDOS\n-----------------------------------------------\nCrie uma tabela HTML com papéis típicos (Analista, Operador, etc.)\n\n2. DIAGRAMA DO PROCESSO\n-----------------------------------------------\nDescreva o fluxo textual do processo (já que não temos imagem).\n\n3. DETALHE DO PROCESSO\n-----------------------------------------------\nGere um passo-a-passo baseado nas descrições das linhas do JSON.\n\n4. REGRAS DE NEGÓCIO\n-----------------------------------------------\nListe cada regra coletada (Tipo_de_Regra + Condicao_Regra)\n\n5. EXCEÇÕES DE NEGÓCIO\n-----------------------------------------------\nListe todas as exceções coletadas.\n\n\nFORMATO DE SAÍDA:\n\nRetorne APENAS HTML puro. Nenhum Markdown.\nNão inclua <html>, <head> ou <body>. Isso será inserido pelo wrapper."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        64
+      ],
+      "id": "008741ba-ecf4-4cc1-b08a-c6c119e94358",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        416
+      ],
+      "id": "57f48d8b-14d4-4ef4-b28c-9ca1f15c462c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VkGIQQEQvBeILLrd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "outputFieldName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Output_Field_Name', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        352
+      ],
+      "id": "60e54b2b-cf2c-4e5c-8315-3534c3970b72",
+      "name": "Date & Time1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "5"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1216,
+        288
+      ],
+      "id": "1af95536-910a-43c8-85e7-618a6de0bb24",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        320
+      ],
+      "id": "f09a2012-00fc-42db-a447-9dbe3bc0b95a",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "lY37CZI4achUyJwD",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $('Code in JavaScript').item.json.processo_contexto[0].Nome_do_Processo }}",
+        "filter": {
+          "driveId": {
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "__rl": true,
+            "value": "1tBemVUH_sWg8gFwiWxHMOSp-cXEY_gw0",
+            "mode": "list",
+            "cachedResultName": "PDDs",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1tBemVUH_sWg8gFwiWxHMOSp-cXEY_gw0"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1360,
+        352
+      ],
+      "id": "249826ef-af1a-482a-94d6-35ee68732e76",
+      "name": "Search files and folders in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ZFglm4GkxAKC3eKY",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "r1V5R6XfwaJfvJnZ",
+          "mode": "list",
+          "cachedResultName": "Versionamento de PDDs",
+          "cachedResultUrl": "/projects/Njcu2JxLGr9hYciS/datatables/r1V5R6XfwaJfvJnZ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Link_do_Arquivo": "={{ $json.webContentLink }}",
+            "Nome_Arquivo": "={{ $('Code in JavaScript').item.json.processo_contexto[0].Nome_do_Processo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome_Arquivo",
+              "displayName": "Nome_Arquivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Link_do_Arquivo",
+              "displayName": "Link_do_Arquivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        64
+      ],
+      "id": "35c409fc-3776-41ab-a8e5-559148e57cc1",
+      "name": "Insert row"
     }
   ],
-  "pinData": {},
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "dados_do_processo": {
+            "processo_contexto": [
+              {
+                "Nome_do_Processo": "Análise de viabilidade de pouso",
+                "Departamento": "Operações de Voo",
+                "Sistema_Alvo": "Browser Microsoft EDGE",
+                "Descricao": "Acessar o site The Weather Channel",
+                "Excecao_do_Negocio": "Caso The Weather Channel não carregar após 3 tentativas, notificar a área responsável por e-mail",
+                "Tipo_de_Regra": "Temperatura",
+                "Condicao_Regra": "Mínima < -11°C ou Máxima > 29°C"
+              },
+              {
+                "Nome_do_Processo": "Análise de viabilidade de pouso",
+                "Departamento": "Operações de Voo",
+                "Sistema_Alvo": "Excel",
+                "Descricao": "Coletar dados de voos programados",
+                "Excecao_do_Negocio": "Envio de backup dos dados em caso de erro",
+                "Tipo_de_Regra": "Condição climática",
+                "Condicao_Regra": "Temporal ou Neve"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
   "connections": {
-    "Simple Memory": {
-      "ai_memory": [
-        [
-          {
-            "node": "Proposal Writer",
-            "type": "ai_memory",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Proposal Writer": {
-      "main": [
-        [
-          {
-            "node": "HTML Wrapper 1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "PDF Shift": {
       "main": [
         [
@@ -215,17 +375,6 @@
         ]
       ]
     },
-    "OpenAI Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Proposal Writer",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "HTML Wrapper 1": {
       "main": [
         [
@@ -241,7 +390,95 @@
       "main": [
         [
           {
-            "node": "Proposal Writer",
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Date & Time1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTML Wrapper 1",
             "type": "main",
             "index": 0
           }
@@ -253,7 +490,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "4d910665-4c1c-4444-8f1e-0d560c87c4e0",
+  "versionId": "e428f915-4746-4241-bc0d-bfa878082935",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "b9102ff8673d261daedf77a5d3faa164760c476452216466d1f916e848a719e9"

@@ -6,18 +6,16 @@ services:
     container_name: n8n
     restart: always
     ports:
-      - "5678:5678" # TROQUE caso a porta esteja OCUPADA
+      - "5678:5678"
     environment:
       - N8N_BASIC_AUTH_ACTIVE=true
-      - N8N_BASIC_AUTH_USER=admin
-      - N8N_BASIC_AUTH_PASSWORD=sua_senha_aqui  # <--- Troque pela senha que você quiser
-      - GENERIC_TIMEZONE=America/Recife
-      - TZ=America/Recife
-      # Se precisar de webhooks externos (como o Slack) descomente a linha abaixo:
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:?Error: N8N_BASIC_AUTH_PASSWORD not set}
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-America/Recife}
+      - TZ=${TZ:-America/Recife}
       # - N8N_TUNNEL_SUBDOMAIN=meu-n8n-teste
     volumes:
       - n8n_data:/home/node/.n8n
-    # O comando abaixo habilita o tunnel para facilitar testes locais
     command: start --tunnel
 
 volumes:

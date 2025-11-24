@@ -1,0 +1,15 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# n8n data
+n8n_data/
+.n8n/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node modules
+node_modules/
